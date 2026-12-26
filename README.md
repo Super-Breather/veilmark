@@ -6,7 +6,7 @@
 
 > ⚠️ **注意：不要点绿色「Code / 下载源码 ZIP」**，那是给开发者看的源代码！请按下面步骤直接下载现成软件：
 
-1. 打开 **[GitHub Releases 发行版页面](https://github.com/Super-Breather/veilmark/releases)**（或仓库主页右侧的 **「Releases / 发行版」**）。
+1. 打开 **[GitHub Releases 发行版页面](https://github.com/Super-Breather/veilmark/releases)** 或 **[国内 Gitee 镜像发行版页面](https://gitee.com/yan-weiyun888/veilmark/releases)**（或仓库主页右侧的 **「Releases / 发行版」**）。
 2. 在最新版本（如 `v1.0.0`）底部的 **Assets / 附件** 中按系统选择下载：
    - **Windows 用户**：下载 `veilmark-windows-amd64.exe`（独立单文件，无需安装，下载后**直接双击即可弹出小窗口**；依赖 Windows 10/11 系统内置 Edge WebView2）。
    - **macOS（Apple Silicon）用户**：下载 `veilmark-macos-arm64.zip`，双击解压后将 `轻印.app` 拖入「应用程序（Applications）」文件夹，**双击即可打开**。
