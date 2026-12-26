@@ -1,0 +1,109 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: macos-universal
+            os: macos-latest
+            platform: darwin/universal
+            artifact_name: veilmark-macos-universal.zip
+          - name: windows-amd64
+            os: windows-latest
+            platform: windows/amd64
+            output: veilmark-windows-amd64.exe
+            artifact_name: veilmark-windows-amd64.exe
+          - name: linux-amd64
+            os: ubuntu-22.04
+            platform: linux/amd64
+            output: veilmark-linux-amd64
+            artifact_name: veilmark-linux-amd64
+
+    runs-on: ${{ matrix.os }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+
+      # Note: Ubuntu 22.04 ships libwebkit2gtk-4.0-dev. If upgrading to ubuntu-24.04,
+      # switch to libwebkit2gtk-4.1-dev and pass `-tags webkit2_41` to `wails build`.
+      - name: Install Linux GTK / WebKit dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libgtk-3-dev libwebkit2gtk-4.0-dev pkg-config
+
+      - name: Install Wails CLI
+        shell: bash
+        run: |
+          go install github.com/wailsapp/wails/v2/cmd/wails@v2.10.1
+          GOBIN_DIR="$(go env GOPATH)/bin"
+          if command -v cygpath >/dev/null 2>&1; then
+            cygpath -w "$GOBIN_DIR" >> "$GITHUB_PATH"
+          else
+            echo "$GOBIN_DIR" >> "$GITHUB_PATH"
+          fi
+
+      - name: Build macOS Universal App
+        if: runner.os == 'macOS'
+        shell: bash
+        run: |
+          GOFLAGS="-trimpath" wails build -skipbindings -clean -trimpath -ldflags "-s -w" -platform ${{ matrix.platform }}
+          [ -d "build/bin/veilmark.app" ] && mv "build/bin/veilmark.app" "build/bin/轻印.app" || true
+          codesign --force --deep --sign - "build/bin/轻印.app"
+          mkdir -p dist
+          ditto -c -k --sequesterRsrc --keepParent "build/bin/轻印.app" "dist/${{ matrix.artifact_name }}"
+
+      - name: Build Windows Executable
+        if: runner.os == 'Windows'
+        shell: bash
+        run: |
+          GOFLAGS="-trimpath" CGO_ENABLED=0 wails build -skipbindings -clean -trimpath -ldflags "-s -w" -platform ${{ matrix.platform }} -o "${{ matrix.output }}"
+          mkdir -p dist
+          cp "build/bin/${{ matrix.output }}" "dist/${{ matrix.artifact_name }}"
+
+      - name: Build Linux Binary
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          GOFLAGS="-trimpath" wails build -skipbindings -clean -trimpath -ldflags "-s -w" -platform ${{ matrix.platform }} -o "${{ matrix.output }}"
+          mkdir -p dist
+          cp "build/bin/${{ matrix.output }}" "dist/${{ matrix.artifact_name }}"
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.name }}
+          path: dist/${{ matrix.artifact_name }}
+
+  release:
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download all artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: release-assets
+          merge-multiple: true
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: release-assets/*

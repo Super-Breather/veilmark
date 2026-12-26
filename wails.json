@@ -1,0 +1,17 @@
+{
+  "$schema": "https://wails.io/schemas/config.v2.json",
+  "name": "veilmark",
+  "outputfilename": "轻印",
+  "frontend:dir": "frontend",
+  "frontend:install": "",
+  "frontend:build": "",
+  "assetdir": "frontend",
+  "wailsjsdir": "frontend",
+  "info": {
+    "companyName": "VeilMark",
+    "productName": "轻印",
+    "productVersion": "1.0.0",
+    "copyright": "Copyright © 2026 VeilMark",
+    "comments": "本地离线轻水印工具"
+  }
+}

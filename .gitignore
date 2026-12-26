@@ -1,0 +1,9 @@
+build/bin/
+dist/
+frontend/wailsjs/
+.DS_Store
+*_演示证件照*
+*_水印*
+.env*
+*.key
+*.pem
